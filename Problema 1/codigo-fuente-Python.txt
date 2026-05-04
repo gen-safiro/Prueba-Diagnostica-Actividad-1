@@ -1,0 +1,115 @@
+# Lenguaje 2: Python
+# Polinomio (x+1)^n - Triangulo de Pascal
+# Con entrada interactiva de n y x, y tiempo de ejecucion
+
+import time
+
+def generar_triangulo(n):
+    triangle = []
+    for i in range(n + 1):
+        fila = [0] * (i + 1)
+        fila[0] = 1
+        fila[i] = 1
+        for j in range(1, i):
+            fila[j] = triangle[i-1][j-1] + triangle[i-1][j]
+        triangle.append(fila)
+    return triangle
+
+def potencia(base, exp):
+    r = 1.0
+    for _ in range(exp):
+        r *= base
+    return r
+
+def evaluar_polinomio(coef, n, x):
+    total = 0.0
+    for i in range(n + 1):
+        total += coef[i] * potencia(x, i)
+    return total
+
+def mostrar_triangulo(triangle, n):
+    print("\n--- Triangulo de Pascal ---")
+    for i in range(n + 1):
+        print("  (n=" + str(i) + "): " + "  ".join(str(v) for v in triangle[i]))
+
+def guardar_resultado(triangle, coef, n, x, resultado, tiempo):
+    with open("resultado.txt", "a") as f:
+        f.write("========================================\n")
+        f.write("  LENGUAJE: Python\n")
+        f.write("========================================\n")
+        f.write("n = " + str(n) + "\n\n")
+
+        f.write("--- Triangulo de Pascal (ultimas 3 filas) ---\n")
+        for i in range(max(0, n-2), n+1):
+            fila_str = "  ".join(str(v) for v in triangle[i][:8])
+            sufijo = "  ..." if i > 7 else ""
+            f.write("  (n=" + str(i) + "): " + fila_str + sufijo + "\n")
+
+        f.write("\n--- Primeros 8 coeficientes de (x+1)^" + str(n) + " ---\n")
+        primeros = ",  ".join(str(coef[i]) for i in range(min(8, n+1)))
+        f.write("  [ " + primeros + ",  ... ]\n")
+
+        f.write("\n--- Evaluacion f(" + str(x) + ") = (x+1)^" + str(n) + " ---\n")
+        f.write("  Resultado Python : " + str(resultado) + "\n")
+
+        f.write("\n--- Tiempo de ejecucion ---\n")
+        f.write("  Python : {:.6f} segundos\n".format(tiempo))
+        f.write("========================================\n\n")
+
+if __name__ == "__main__":
+    print("========================================")
+    print("  Python - Polinomio (x+1)^n")
+    print("========================================")
+
+    # Pedir n con validacion
+    while True:
+        try:
+            n = int(input("Ingrese el tamano del triangulo (n >= 0): "))
+            if n < 0:
+                print("  [Error] n debe ser un numero no negativo.")
+            else:
+                break
+        except ValueError:
+            print("  [Error] Ingrese un numero entero valido.")
+
+    # Pedir x
+    while True:
+        try:
+            x = float(input("Ingrese el valor de x para evaluar f(x): "))
+            break
+        except ValueError:
+            print("  [Error] Ingrese un numero valido.")
+
+    # Medir tiempo
+    inicio = time.time()
+    triangle = generar_triangulo(n)
+    coef = triangle[n]
+    resultado = evaluar_polinomio(coef, n, x)
+    fin = time.time()
+    tiempo = fin - inicio
+
+    # Mostrar triangulo completo
+    mostrar_triangulo(triangle, n)
+
+    # Mostrar coeficientes
+    print("\n--- Coeficientes de (x+1)^" + str(n) + " ---")
+    primeros = [str(coef[i]) for i in range(min(8, n+1))]
+    sufijo = ",  ..." if n >= 8 else ""
+    print("  [ " + ",  ".join(primeros) + sufijo + " ]")
+
+    # Mostrar evaluacion paso a paso
+    print("\n--- Evaluacion paso a paso de f(" + str(x) + ") ---")
+    for i in range(n + 1):
+        xpow   = potencia(x, i)
+        termino = coef[i] * xpow
+        print("  Termino x^" + str(i) + ": " +
+              str(coef[i]) + " * " + str(x) + "^" + str(i) +
+              " = " + str(termino))
+
+    print("\n========================================")
+    print("  f(" + str(x) + ") = " + str(resultado))
+    print("  Tiempo de ejecucion: {:.6f} segundos".format(tiempo))
+    print("========================================")
+
+    guardar_resultado(triangle, coef, n, x, resultado, tiempo)
+    print("Resultado guardado en resultado.txt")
